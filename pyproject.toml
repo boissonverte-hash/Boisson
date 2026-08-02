@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "boisson"
+version = "0.1.0"
+description = "Autonomous news-driven trading agent for equities and crypto"
+requires-python = ">=3.10"
+dependencies = [
+    "alpaca-py>=0.42",
+    "anthropic>=0.69",
+    "feedparser>=6.0",
+    "pydantic>=2.7",
+    "PyYAML>=6.0",
+    "python-dotenv>=1.0",
+    "rich>=13.7",
+    "tenacity>=8.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+boisson = "boisson.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["boisson*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

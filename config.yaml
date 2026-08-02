@@ -1,0 +1,94 @@
+# Boisson — configuration
+# Every value here can be overridden by an environment variable (see .env.example).
+
+# sim   = nothing real, synthetic prices, no credentials needed (for trying it out)
+# paper = real prices, real news, simulated money on an Alpaca paper account
+# live  = real money
+mode: paper
+
+# Seconds between cycles. 300 = analysis every 5 minutes, ~288 model calls/day
+# worst case. Raise it to cut cost, lower it to react faster.
+cycle_seconds: 300
+
+# The money this agent is allowed to work with, in base_currency.
+# It sizes against this, not against your whole account balance.
+allocation: 1000
+base_currency: USD
+
+data_dir: ./data
+log_level: INFO
+
+# Re-examine open positions with the model every N cycles even if no news arrived.
+position_review_cycles: 6
+# Liquidate everything when the daily loss limit trips (vs. just blocking new entries).
+flatten_on_daily_loss: true
+
+risk:
+  # Fraction of the book lost if a trade goes from entry to stop. This is the
+  # single most important number here — it sets position size.
+  risk_per_trade_pct: 0.01     # 1% => 10 EUR at risk on a 1000 book
+  max_position_pct: 0.20       # no single position above 20% of the book
+  max_gross_exposure_pct: 0.80 # keep 20% in cash at all times
+  max_open_positions: 6
+  max_daily_loss_pct: 0.06     # stop trading for the day past -6%
+  min_confidence: 0.62         # ideas below this are discarded before sizing
+
+  # Used when the model does not supply its own levels.
+  default_stop_pct: 0.04
+  default_take_profit_pct: 0.08
+  # Model-supplied stops are clamped into this band.
+  min_stop_pct: 0.005
+  max_stop_pct: 0.25
+
+  min_order_notional: 10       # skip anything smaller than this
+  symbol_cooldown_minutes: 90  # no re-entry on the same symbol inside this window
+
+  breakeven_trigger_pct: 0.03  # move the stop to entry once up 3%
+  trailing_stop_pct: 0.0       # then trail by this much; 0 disables trailing
+  max_holding_hours: 72        # force-close anything older; 0 disables
+
+  allow_short: false           # long-only by default
+
+universe:
+  trade_equities: true
+  trade_crypto: true
+  allowlist: []                # empty = anything the broker will trade
+  denylist: []
+  min_equity_price: 3.0        # penny-stock guard
+  equities_extended_hours: false
+
+news:
+  # Any RSS/Atom URL works. This is also how you follow social accounts:
+  # point it at an X-to-RSS or Telegram-to-RSS bridge and it just works.
+  rss_feeds:
+    - https://feeds.a.dj.com/rss/RSSMarketsMain.xml
+    - https://www.cnbc.com/id/100003114/device/rss/rss.html
+    - https://finance.yahoo.com/news/rssindex
+    - https://www.federalreserve.gov/feeds/press_all.xml
+    - https://feeds.bbci.co.uk/news/world/rss.xml
+    - https://www.coindesk.com/arc/outboundfeeds/rss/
+    - https://cointelegraph.com/rss
+  # Benzinga wire, included with any Alpaca account. Headlines arrive with the
+  # tickers already attached, which is why it is the highest-signal source here.
+  use_alpaca_news: true
+  alpaca_news_symbols: []      # empty = the whole wire
+  max_age_minutes: 180
+  max_items_per_cycle: 40
+  keywords: []                 # empty = built-in market/geopolitics word list
+  blocklist_keywords:
+    - sponsored
+    - advertorial
+    - horoscope
+
+llm:
+  # claude-opus-5 is the strongest reasoner and the default. claude-sonnet-5 costs
+  # roughly 40% less per token if you want to trade some judgement for budget.
+  model: claude-opus-5
+  # Thinking and the answer share this budget — don't set it tight.
+  max_tokens: 16000
+  # low | medium | high | xhigh | max. Higher = deeper analysis, more tokens.
+  effort: high
+  timeout_seconds: 180
+  # Free-text steering appended to the system prompt. Use it to encode your own
+  # style, e.g. "avoid biotech", "prefer liquid megacaps", "no meme coins".
+  extra_instructions: ""

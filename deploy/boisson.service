@@ -1,0 +1,26 @@
+[Unit]
+Description=Boisson trading agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=boisson
+WorkingDirectory=/opt/boisson
+EnvironmentFile=/opt/boisson/.env
+ExecStart=/opt/boisson/.venv/bin/python -m boisson run --yes
+Restart=always
+RestartSec=15
+# Give the agent time to finish its cycle cleanly on stop.
+KillSignal=SIGTERM
+TimeoutStopSec=90
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/boisson/data
+
+[Install]
+WantedBy=multi-user.target
