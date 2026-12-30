@@ -14,7 +14,17 @@ fun AppData.editHabit(id: String, change: (Habit) -> Habit): AppData =
 
 fun AppData.putTask(task: Task): AppData = copy(tasks = tasks.put(task) { it.id })
 
-fun AppData.removeTasks(ids: Set<String>): AppData = copy(tasks = tasks.filterNot { it.id in ids })
+fun AppData.removeTasks(ids: Set<String>): AppData {
+    val (gone, kept) = tasks.partition { it.id in ids }
+    return copy(tasks = kept, doneLog = doneLog + gone.mapNotNull { it.doneAt })
+}
+
+/** Annule [removeTasks]. */
+fun AppData.restoreTasks(removed: List<Task>): AppData =
+    copy(tasks = tasks + removed, doneLog = removed.mapNotNull { it.doneAt }.fold(doneLog) { log, at -> log - at })
+
+fun AppData.addUrge(id: String, at: Long): AppData =
+    editHabit(id) { it.copy(urgesPassed = it.urgesPassed + 1, urgeLog = it.urgeLog + at) }
 
 fun AppData.editTask(id: String, change: (Task) -> Task): AppData =
     copy(tasks = tasks.map { if (it.id == id) change(it) else it })

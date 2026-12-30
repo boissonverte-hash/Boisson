@@ -17,7 +17,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +40,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import app.depuis.AppViewModel
 import app.depuis.R
+import app.depuis.Wording
 import app.depuis.model.Task
 import app.depuis.model.TaskBoard
 import java.time.LocalDate
@@ -54,7 +54,7 @@ fun TasksScreen(board: TaskBoard, today: LocalDate, vm: AppViewModel) {
         val doneToday = board.today.size - board.openToday
         header("Aujourd'hui", if (board.today.isEmpty()) null else "$doneToday sur ${board.today.size}")
         if (board.today.isEmpty()) {
-            message("Choisis une à trois tâches pour aujourd'hui.")
+            message(Wording.EMPTY_TODAY)
         }
         items(board.today, key = { it.id }) { task ->
             TaskRow(task, today, vm, onEdit = { editing = task.id })
@@ -140,7 +140,7 @@ private fun TaskRow(
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(
+        TaskCheck(
             checked = done,
             onCheckedChange = { vm.setDone(task.id, it) },
             modifier = Modifier.semantics { contentDescription = "Fait : ${task.title}" },
@@ -185,7 +185,7 @@ private fun TaskDialog(task: Task, inToday: Boolean, today: LocalDate, vm: AppVi
         onDismissRequest = onClose,
         text = {
             Column {
-                Field(title, "Tâche")
+                Field(title, Wording.TASK)
                 Field(whenWhere, "Quand et où ?", hint = "après le café, au bureau")
                 Note("Fixer un moment précis aide à passer à l'acte, et libère l'esprit d'ici là.", Modifier.padding(top = 8.dp))
                 if (task.doneAt == null) {
@@ -217,7 +217,7 @@ fun AddTaskField(onAdd: (String) -> Unit) {
     OutlinedTextField(
         state = field,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        placeholder = { Text("Ajouter une tâche") },
+        placeholder = { Text(Wording.ADD_TASK) },
         lineLimits = TextFieldLineLimits.SingleLine,
         // Le clavier reste ouvert : on peut vider sa tête d'une traite.
         keyboardOptions = KeyboardOptions(

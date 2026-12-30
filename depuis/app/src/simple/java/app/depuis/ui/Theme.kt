@@ -81,6 +81,14 @@ val CounterStyle = TextStyle(
     letterSpacing = (-0.03).em,
 )
 
+/** Vérifiées sur chaque fond, y compris pour les daltonismes. */
+@Composable
+fun chartLook(): ChartLook = if (isSystemInDarkTheme()) {
+    ChartLook(Color(0xFF1C9A78), Color(0xFFC97236), MaterialTheme.colorScheme.background, square = false)
+} else {
+    ChartLook(Color(0xFF0F8A6A), Color(0xFFB8501F), MaterialTheme.colorScheme.background, square = false)
+}
+
 private val Type = Typography().run {
     copy(
         headlineSmall = headlineSmall.copy(fontWeight = FontWeight.Medium, fontSize = 22.sp),

@@ -2,6 +2,7 @@ package app.depuis.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +30,7 @@ import app.depuis.model.Habit
 import app.depuis.model.currentSince
 import app.depuis.model.elapsedBetween
 import app.depuis.model.milestoneProgress
+import app.depuis.model.savedMinutes
 import java.time.ZoneId
 
 @Composable
@@ -81,10 +83,25 @@ private fun HabitCard(habit: Habit, now: Long, onOpen: () -> Unit, onUrge: () ->
             }
             Spacer(Modifier.height(16.dp))
             MilestoneBar(milestoneProgress(habit.currentSince, now, zone))
+            if (habit.timeMinutes > 0) {
+                Spacer(Modifier.height(4.dp))
+                Note("Temps économisé : " + formatSaved(habit.savedMinutes(now, zone)))
+            }
             Spacer(Modifier.height(16.dp))
             FilledTonalButton(onClick = onUrge, modifier = Modifier.fillMaxWidth()) { Text("J'ai une envie") }
         }
     }
+}
+
+@Composable
+fun ColumnScope.DetailHeader(habit: Habit, now: Long) {
+    val zone = ZoneId.systemDefault()
+    val duration = elapsedBetween(habit.currentSince, now, zone).big()
+    Counter(duration, 88.sp)
+    duration.detail?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+    Note("Depuis ${formatMoment(habit.currentSince, now, zone)}")
+    Spacer(Modifier.height(20.dp))
+    MilestoneBar(milestoneProgress(habit.currentSince, now, zone))
 }
 
 @Composable

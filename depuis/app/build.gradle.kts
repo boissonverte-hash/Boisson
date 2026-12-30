@@ -20,8 +20,20 @@ android {
         applicationId = "app.depuis"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+    }
+
+    // Deux apps, un même socle : elles s'installent côte à côte, chacune avec ses données.
+    flavorDimensions += "style"
+    productFlavors {
+        create("simple") {
+            versionCode = 2
+            versionName = "1.1"
+        }
+        create("rpg") {
+            applicationIdSuffix = ".rpg"
+            versionCode = 1
+            versionName = "1.0"
+        }
     }
 
     signingConfigs {

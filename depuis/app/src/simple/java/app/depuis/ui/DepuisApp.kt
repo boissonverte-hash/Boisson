@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,7 +22,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -39,7 +37,6 @@ import app.depuis.AppViewModel
 import app.depuis.R
 import app.depuis.Screen
 import app.depuis.Tab
-import app.depuis.data.Store
 import app.depuis.model.AppData
 import app.depuis.model.taskBoard
 import app.depuis.model.toLocalDate
@@ -49,7 +46,7 @@ import java.time.ZoneId
 @Composable
 fun DepuisApp(vm: AppViewModel) {
     val data by vm.data.collectAsState()
-    val now by rememberNow()
+    val now = rememberNow(data)
     val snackbars = remember { SnackbarHostState() }
 
     LaunchedEffect(vm) {
@@ -79,7 +76,7 @@ private fun CurrentScreen(vm: AppViewModel, data: AppData, now: Long) {
         Screen.Home -> Home(vm, data, now)
         Screen.About -> AboutScreen(vm)
         is Screen.HabitEdit -> HabitEditScreen(habit(screen.id), vm)
-        is Screen.HabitDetail -> habit(screen.id)?.let { HabitDetailScreen(it, now, vm) }
+        is Screen.HabitDetail -> habit(screen.id)?.let { HabitDetailScreen(it, now, vm) { DetailHeader(it, now) } }
         is Screen.Urge -> habit(screen.id)?.let { UrgeScreen(it, vm) }
         is Screen.LogLapse -> habit(screen.id)?.let { LapseScreen(it, vm) }
     }
@@ -92,7 +89,15 @@ private fun Home(vm: AppViewModel, data: AppData, now: Long) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (vm.tab == Tab.HABITS) "Depuis" else formatWeekday(today)) },
+                title = { 
+                    Text(
+                        when (vm.tab) {
+                            Tab.HABITS -> "Depuis"
+                            Tab.TASKS -> formatWeekday(today)
+                            Tab.STATS -> "Tableau de bord"
+                        },
+                    )
+                 },
                 actions = {
                     IconButton(onClick = { vm.open(Screen.About) }) {
                         Icon(painterResource(R.drawable.ic_info), "Sauvegarde, sécurité et études")
@@ -107,6 +112,7 @@ private fun Home(vm: AppViewModel, data: AppData, now: Long) {
                     NavigationBar {
                         TabItem(vm, Tab.HABITS, "Habitudes", R.drawable.ic_time)
                         TabItem(vm, Tab.TASKS, "Tâches", R.drawable.ic_tasks)
+                        TabItem(vm, Tab.STATS, "Bilan", R.drawable.ic_stats)
                     }
                 }
             }
@@ -118,6 +124,7 @@ private fun Home(vm: AppViewModel, data: AppData, now: Long) {
                 when (vm.tab) {
                     Tab.HABITS -> HabitsScreen(data.habits, now, vm::open)
                     Tab.TASKS -> TasksScreen(taskBoard(data.tasks, today), today, vm)
+                    Tab.STATS -> StatsScreen(data, now, vm)
                 }
             }
         }
@@ -131,24 +138,5 @@ private fun RowScope.TabItem(vm: AppViewModel, tab: Tab, label: String, icon: In
         onClick = { vm.tab = tab },
         icon = { Icon(painterResource(icon), contentDescription = null) },
         label = { Text(label) },
-    )
-}
-
-@Composable
-private fun ProblemDialog(vm: AppViewModel) {
-    val problem by vm.problem.collectAsState()
-    val (title, text) = when (problem) {
-        null -> return
-        Store.Problem.UNREADABLE -> "Données illisibles" to
-            "Le fichier de l'app est abîmé. Il a été mis de côté et l'app repart à vide. " +
-            "Si tu as une sauvegarde, tu peux la restaurer depuis l'icône d'information."
-        Store.Problem.NOT_SAVED -> "Modification non enregistrée" to
-            "Le téléphone a refusé l'écriture. Libère de l'espace, puis refais ta dernière modification."
-    }
-    AlertDialog(
-        onDismissRequest = vm::problemSeen,
-        title = { Text(title) },
-        text = { Text(text) },
-        confirmButton = { TextButton(onClick = vm::problemSeen) { Text("Compris") } },
     )
 }

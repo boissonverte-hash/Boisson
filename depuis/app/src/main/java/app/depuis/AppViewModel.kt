@@ -12,6 +12,7 @@ import app.depuis.model.AppData
 import app.depuis.model.Habit
 import app.depuis.model.Lapse
 import app.depuis.model.Task
+import app.depuis.model.addUrge
 import app.depuis.model.editHabit
 import app.depuis.model.editTask
 import app.depuis.model.insertHabit
@@ -19,6 +20,7 @@ import app.depuis.model.putHabit
 import app.depuis.model.putTask
 import app.depuis.model.removeHabit
 import app.depuis.model.removeTasks
+import app.depuis.model.restoreTasks
 import app.depuis.model.taskBoard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -38,8 +40,6 @@ sealed interface Screen {
     data class Urge(val id: String) : Screen
     data class LogLapse(val id: String) : Screen
 }
-
-enum class Tab { HABITS, TASKS }
 
 /** Message bref en bas de l'écran, avec une action facultative. */
 class Notice(val text: String, val action: String? = null, val onAction: () -> Unit = {})
@@ -69,6 +69,8 @@ class AppViewModel(private val store: Store) : ViewModel() {
 
     fun problemSeen() = store.problemSeen()
 
+    fun update(change: (AppData) -> AppData) = store.update(change)
+
     private fun notify(text: String, action: String? = null, onAction: () -> Unit = {}) {
         _notices.trySend(Notice(text, action, onAction))
     }
@@ -89,9 +91,10 @@ class AppViewModel(private val store: Store) : ViewModel() {
     }
 
     fun urgePassed(id: String) {
-        store.update { data -> data.editHabit(id) { it.copy(urgesPassed = it.urgesPassed + 1) } }
+        val before = data.value
+        store.update { it.addUrge(id, System.currentTimeMillis()) }
         back()
-        notify("Envie passée. C'est noté.")
+        notify(Wording.urgePassed(before, data.value))
     }
 
     fun logLapse(id: String, lapse: Lapse, replacement: String) {
@@ -123,7 +126,7 @@ class AppViewModel(private val store: Store) : ViewModel() {
         val task = Task(title = title, plannedDay = if (hasRoom) today.toEpochDay() else null)
         store.update { it.putTask(task) }
         if (!hasRoom) {
-            notify("Journée déjà bien remplie : ajoutée à « Plus tard »", "Aujourd'hui") { plan(task.id, today) }
+            notify(Wording.DAY_FULL, "Aujourd'hui") { plan(task.id, today) }
         }
     }
 
@@ -133,7 +136,7 @@ class AppViewModel(private val store: Store) : ViewModel() {
         if (taskBoard(data.value.tasks, today).hasRoomToday) {
             plan(id, today)
         } else {
-            notify("Tu as déjà trois tâches ouvertes aujourd'hui", "Ajouter quand même") { plan(id, today) }
+            notify(Wording.THREE_OPEN, "Ajouter quand même") { plan(id, today) }
         }
     }
 
@@ -142,14 +145,18 @@ class AppViewModel(private val store: Store) : ViewModel() {
     private fun plan(id: String, day: LocalDate?) =
         store.update { data -> data.editTask(id) { it.copy(plannedDay = day?.toEpochDay()) } }
 
-    fun setDone(id: String, done: Boolean) = store.update { data ->
-        data.editTask(id) { it.copy(doneAt = if (done) System.currentTimeMillis() else null) }
+    fun setDone(id: String, done: Boolean) {
+        val before = data.value
+        store.update { data ->
+            data.editTask(id) { it.copy(doneAt = if (done) System.currentTimeMillis() else null) }
+        }
+        if (done) Wording.taskDone(before, data.value)?.let { notify(it) }
     }
 
     fun deleteTasks(tasks: List<Task>) {
         store.update { it.removeTasks(tasks.map(Task::id).toSet()) }
-        notify(if (tasks.size == 1) "Tâche supprimée" else "${tasks.size} tâches supprimées", "Annuler") {
-            store.update { data -> data.copy(tasks = data.tasks + tasks) }
+        notify(if (tasks.size == 1) Wording.TASK_DELETED else "${tasks.size} ${Wording.TASKS_DELETED}", "Annuler") {
+            store.update { it.restoreTasks(tasks) }
         }
     }
 
@@ -192,7 +199,8 @@ class AppViewModel(private val store: Store) : ViewModel() {
 
     private fun replaceAll(restored: AppData) {
         val before = data.value
-        store.update { restored }
+        // Une sauvegarde de la version simple n'a pas de héros : on garde celui qui existe.
+        store.update { restored.copy(hero = restored.hero ?: before.hero) }
         notify("Données restaurées", "Annuler") { store.update { before } }
     }
 

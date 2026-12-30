@@ -1,18 +1,27 @@
 package app.depuis.ui
 
+import app.depuis.model.Curve
 import app.depuis.model.Elapsed
+import app.depuis.model.Habit
 import app.depuis.model.Milestone
+import app.depuis.model.TimePer
 import app.depuis.model.atZone
 import app.depuis.model.toLocalDate
+import java.math.RoundingMode
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import kotlin.math.floor
 
 private val fullDate = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH)
 private val dayAndMonth = DateTimeFormatter.ofPattern("d MMMM", Locale.FRENCH)
 private val weekday = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH)
+private val shortDay = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
+private val monthAndYear = DateTimeFormatter.ofPattern("MMM yyyy", Locale.FRENCH)
 private val clock = DateTimeFormatter.ofPattern("HH:mm", Locale.FRENCH)
 
 fun plural(count: Long, one: String, many: String = one + "s"): String =
@@ -80,3 +89,55 @@ fun formatMoment(at: Long, now: Long, zone: ZoneId): String {
 /** Rappel neutre d'un jour prévu et passé : « prévue hier », « prévue le 3 mars ». */
 fun formatPlannedDay(day: LocalDate, today: LocalDate): String =
     if (day == today.minusDays(1)) "prévue hier" else "prévue le " + day.format(dayAndMonth)
+
+/** Nombre à la française, arrondi vers le bas : l'app n'annonce jamais plus que la réalité. */
+private fun number(value: Double, decimals: Int): String =
+    DecimalFormat("#,##0" + if (decimals > 0) "." + "#".repeat(decimals) else "", frenchNumbers)
+        .apply { roundingMode = RoundingMode.DOWN }
+        .format(value + 1e-6)
+
+// Espace insécable ordinaire : toutes les polices l'ont, contrairement à l'espace fine de Locale.FRENCH.
+private val frenchNumbers = DecimalFormatSymbols(Locale.FRENCH).apply { groupingSeparator = '\u00A0' }
+
+private fun amount(value: Double, unit: String): String =
+    number(value, if (value < 10) 1 else 0) + "\u00A0" + if (value + 1e-6 < 2) unit else unit + "s"
+
+/** « 168 heures », « 3,5 heures », « 45 minutes » */
+fun formatHours(minutes: Double): String = when {
+    minutes + 1e-6 < 60 -> plural(floor(minutes + 1e-6).toLong(), "minute")
+    else -> amount(minutes / 60, "heure")
+}
+
+/** « 7 jours » de 24 heures, ou null tant qu'il n'y a pas un dixième de jour. */
+fun formatSavedDays(minutes: Double): String? = (minutes / 1440).takeIf { it + 1e-6 >= 0.1 }?.let { amount(it, "jour") }
+
+/** « 168 heures = 7 jours » */
+fun formatSaved(minutes: Double): String = listOfNotNull(formatHours(minutes), formatSavedDays(minutes)).joinToString(" = ")
+
+/** « 2 h 30 par jour » */
+fun Habit.timeCostText(): String {
+    val hours = timeMinutes / 60
+    val rest = timeMinutes % 60
+    val time = when {
+        hours == 0 -> "$rest min"
+        rest == 0 -> "$hours h"
+        else -> "%d h %02d".format(hours, rest)
+    }
+    return time + if (timePer == TimePer.DAY) " par jour" else " par semaine"
+}
+
+fun axisNumber(value: Double): String = number(value, 1)
+
+fun shortDate(day: LocalDate): String =
+    day.format(if (day.isBefore(LocalDate.now().minusDays(400))) monthAndYear else shortDay)
+
+/** La période d'un point : « 3 mars », « du 3 au 9 mars », ou « jusqu'au 9 mars » pour un cumul. */
+fun Curve.period(index: Int, cumulative: Boolean): String {
+    val from = starts[index]
+    val to = ends[index]
+    return when {
+        cumulative -> "Jusqu'au " + shortDate(to)
+        from == to -> shortDate(to)
+        else -> "Du " + shortDate(from) + " au " + shortDate(to)
+    }
+}

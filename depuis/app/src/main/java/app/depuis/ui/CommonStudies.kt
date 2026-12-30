@@ -3,11 +3,18 @@ package app.depuis.ui
 /** Un choix de conception, ce que dit la recherche (limites comprises) et sa source. */
 data class Study(val choice: String, val finding: String, val source: String)
 
-val studies = listOf(
+/** Études communes aux deux versions. Chacune y ajoute les siennes dans `studies`. */
+val commonStudies = listOf(
     Study(
         "Voir le temps écoulé",
         "Suivre ses progrès aide à atteindre ses objectifs. L'effet moyen, sur 138 études, est petit à moyen.",
         "Harkin et al., 2016, Psychological Bulletin",
+    ),
+    Study(
+        "Compter le temps économisé",
+        "Dépenser pour gagner du temps a rendu 60 adultes plus heureux que d'acheter un objet du même prix. " +
+            "Que récupérer du temps en arrêtant une habitude ait le même effet est une extrapolation.",
+        "Whillans et al., 2017, PNAS",
     ),
     Study(
         "Garder le total après un écart",
@@ -46,12 +53,6 @@ val studies = listOf(
         "Des paliers rapprochés au début",
         "L'effort augmente à l'approche d'un but. Résultat obtenu avec des cartes de fidélité, pas avec des addictions.",
         "Kivetz, Urminsky et Zheng, 2006, Journal of Marketing Research",
-    ),
-    Study(
-        "Ni points ni badges",
-        "Les récompenses attendues tendent à réduire la motivation personnelle, sur 128 expériences. " +
-            "La portée de ce résultat reste débattue.",
-        "Deci, Koestner et Ryan, 1999, Psychological Bulletin",
     ),
     Study(
         "Trois tâches par jour",

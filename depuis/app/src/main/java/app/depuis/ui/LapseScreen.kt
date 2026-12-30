@@ -3,8 +3,8 @@ package app.depuis.ui
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.depuis.AppViewModel
+import app.depuis.Wording
 import app.depuis.model.Habit
 import app.depuis.model.Lapse
 import app.depuis.model.dayCount
@@ -37,6 +38,7 @@ fun LapseScreen(habit: Habit, vm: AppViewModel) {
             },
             style = MaterialTheme.typography.headlineSmall,
         )
+        Wording.LAPSE_KEPT?.let { Note(it, Modifier.padding(top = 8.dp)) }
 
         Spacer(Modifier.height(24.dp))
         SectionTitle("Quand ?")
@@ -53,9 +55,10 @@ fun LapseScreen(habit: Habit, vm: AppViewModel) {
         Field(replacement, "Mon action de remplacement")
 
         Spacer(Modifier.height(24.dp))
-        Button(
+        PrimaryButton(
+            "Enregistrer et repartir",
             onClick = { vm.logLapse(habit.id, Lapse(at, note.trimmed), replacement.trimmed) },
             modifier = Modifier.fillMaxWidth(),
-        ) { Text("Enregistrer et repartir") }
+        )
     }
 }

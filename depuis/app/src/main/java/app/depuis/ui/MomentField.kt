@@ -6,7 +6,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,8 +36,8 @@ fun MomentField(at: Long, min: Long, max: Long, onChange: (Long) -> Unit, modifi
     var pickTime by remember { mutableStateOf(false) }
 
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { pickDate = true }) { Text(formatDate(at, zone)) }
-        OutlinedButton(onClick = { pickTime = true }) { Text(formatTime(at, zone)) }
+        SecondaryButton(formatDate(at, zone), { pickDate = true })
+        SecondaryButton(formatTime(at, zone), { pickTime = true })
     }
 
     if (pickDate) {

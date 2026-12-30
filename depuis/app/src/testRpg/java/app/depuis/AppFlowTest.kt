@@ -3,22 +3,24 @@ package app.depuis
 import android.view.inputmethod.EditorInfo
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.centerLeft
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import app.depuis.data.Store
 import app.depuis.model.AppData
 import app.depuis.model.Habit
+import app.depuis.model.Hero
 import app.depuis.model.Lapse
 import app.depuis.model.Task
 import app.depuis.ui.DepuisApp
@@ -47,8 +49,8 @@ class AppFlowTest {
     private val habits get() = store.data.value.habits
     private val tasks get() = store.data.value.tasks
 
-    private fun start(data: AppData = AppData()) {
-        store.update { data }
+    private fun start(data: AppData = AppData(), hero: Hero? = Hero(name = "Alix", seenLevel = 99)) {
+        store.update { data.copy(hero = hero) }
         compose.setContent { DepuisApp(AppViewModel(store)) }
     }
 
@@ -63,24 +65,35 @@ class AppFlowTest {
     )
 
     @Test
-    fun `creer un suivi`() {
-        start()
-        tap("Commencer un suivi")
+    fun `creer son heros puis son premier ennemi`() {
+        start(hero = null)
+        compose.onNodeWithText("Commencer l'aventure").assertIsNotEnabled()
+        field("Son nom").performScrollTo().performTextInput("Alix")
+        compose.onNodeWithContentDescription("Bouclé").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Tenue : Prune").performScrollTo().performClick()
+        tap("Commencer l'aventure")
+        assertEquals(Hero(name = "Alix", skin = 1, hair = 2, outfit = 3), store.data.value.hero)
+
+        tap("Choisir mon ennemi")
         compose.onNodeWithText("Enregistrer").performScrollTo().assertIsNotEnabled()
         field("Qu'est-ce que tu arrêtes ?").performScrollTo().performTextInput("Tabac")
+        compose.onNodeWithContentDescription("Dragon").performScrollTo().performClick()
         compose.onNodeWithText("Enregistrer").performScrollTo().performClick()
-        compose.onNodeWithText("Tabac").assertIsDisplayed()
-        assertEquals("Tabac", habits.single().name)
+        assertEquals("dragon", habits.single().foe)
+        compose.onNodeWithText("Vie 5 / 5").assertIsDisplayed()
     }
 
     @Test
-    fun `une envie surmontee est comptee`() {
-        start(AppData(habits = listOf(smoking())))
+    fun `une envie vaincue rapporte de l'XP et blesse l'ennemi`() {
+        // Trois jours tout juste : le jour en cours n'est compté qu'à minuit.
+        start(AppData(habits = listOf(smoking(3))))
+        compose.onNodeWithText("Vie 3 / 5").assertIsDisplayed()
         tap("J'ai une envie")
         compose.onNodeWithText("Alors je : marche dehors").assertExists()
         tap("C'est passé")
-        assertEquals(1, habits.single().urgesPassed)
-        compose.onNodeWithText("Prochain palier", substring = true).assertIsDisplayed()
+        assertEquals(1, habits.single().urgeLog.size)
+        compose.onNodeWithText("Envie vaincue ! +15 XP").assertIsDisplayed()
+        compose.onNodeWithText("Vie 2 / 5").assertIsDisplayed()
     }
 
     @Test
@@ -89,6 +102,7 @@ class AppFlowTest {
         tap("J'ai une envie")
         tap("J'ai craqué")
         compose.onNodeWithText("Le compteur repart, mais 40 jours sans restent acquis.").assertIsDisplayed()
+        compose.onNodeWithText("Ton héros garde son équipement", substring = true).assertIsDisplayed()
         field("La situation").performScrollTo().performTextInput("soirée")
         compose.onNodeWithText("Enregistrer et repartir").performScrollTo().performClick()
 
@@ -101,50 +115,63 @@ class AppFlowTest {
     }
 
     @Test
-    fun `supprimer un suivi, puis annuler`() {
+    fun `le niveau gagne est annonce une seule fois`() {
+        start(AppData(habits = listOf(smoking(15))), Hero(name = "Alix"))
+        // 14 jours gagnés, 140 XP : niveau 3, avec le bâton et le bouclier.
+        compose.onNodeWithText("Niveau 3 !").assertIsDisplayed()
+        compose.onNodeWithText("Nouvel équipement : Bâton de marche, Bouclier de bois.").assertIsDisplayed()
+        tap("Continuer")
+        compose.onNodeWithText("Niveau 3 !").assertDoesNotExist()
+        assertEquals(3, store.data.value.hero?.seenLevel)
+        tap("Héros")
+        compose.onNodeWithText("Bâton de marche").performScrollTo().performClick()
+        assertEquals(setOf("STAFF"), store.data.value.hero?.stored)
+        compose.onNodeWithText("Dans le sac").assertExists()
+    }
+
+    @Test
+    fun `une quete accomplie rapporte de l'XP, trois fois par jour`() {
+        val day = LocalDate.now().toEpochDay()
+        start(AppData(tasks = List(4) { Task(title = "quête $it", plannedDay = day) }))
+        tap("Quêtes")
+        repeat(3) { compose.onNodeWithContentDescription("Fait : quête $it").performClick() }
+        compose.onNodeWithText("Quête accomplie ! +10 XP").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Fait : quête 3").performClick()
+        compose.onNodeWithText("Quête accomplie !").assertIsDisplayed()
+    }
+
+    @Test
+    fun `indiquer le temps que ca prenait remplit le tableau de bord`() {
+        start(AppData(habits = listOf(smoking(84))))
+        tap("Bilan")
+        tap("Ajouter la durée : Tabac")
+        field("Heures").performScrollTo().performTextInput("25")
+        compose.onNodeWithText("Une journée n'a que 24 heures.").assertExists()
+        compose.onNodeWithText("Enregistrer").performScrollTo().assertIsNotEnabled()
+        field("Heures").performTextClearance()
+        field("Heures").performTextInput("2")
+        compose.onNodeWithText("Enregistrer").performScrollTo().performClick()
+
+        assertEquals(120, habits.single().timeMinutes)
+        compose.onNodeWithText("168\u00A0heures").assertIsDisplayed()
+        compose.onNodeWithText("= 7\u00A0jours").assertIsDisplayed()
+        // Les autres périodes et la lecture d'un point au doigt.
+        tap("Tout")
+        val chart = compose.onNodeWithContentDescription("Temps économisé", substring = true)
+        chart.performScrollTo().performTouchInput { click(centerLeft) }
+        compose.onNodeWithText("Jusqu'au", substring = true).assertExists()
+    }
+
+    @Test
+    fun `supprimer un ennemi, puis annuler`() {
         start(AppData(habits = listOf(smoking())))
         tap("Tabac")
         tap("Modifier")
-        compose.onNodeWithText("Supprimer ce suivi").performScrollTo().performClick()
+        compose.onNodeWithText("Supprimer cet ennemi").performScrollTo().performClick()
         tap("Supprimer")
-        compose.onNodeWithText("Commencer un suivi").assertIsDisplayed()
+        compose.onNodeWithText("Choisir mon ennemi").assertIsDisplayed()
         tap("Annuler")
         compose.onNodeWithText("Tabac").assertIsDisplayed()
-    }
-
-    @Test
-    fun `la quatrieme tache va dans plus tard, sauf avis contraire`() {
-        start()
-        tap("Tâches")
-        repeat(4) {
-            compose.onNode(hasSetTextAction()).performTextInput("tâche $it")
-            compose.onNode(hasSetTextAction()).performImeAction()
-        }
-        val today = LocalDate.now().toEpochDay()
-        assertEquals(listOf(today, today, today, null), tasks.map { it.plannedDay })
-        // L'action du message, distincte du titre de section.
-        compose.onAllNodesWithText("Aujourd'hui").assertCountEquals(2)[1].performClick()
-        compose.waitForIdle()
-        assertEquals(today, tasks.last().plannedDay)
-    }
-
-    @Test
-    fun `cocher, modifier et supprimer une tache`() {
-        start(AppData(tasks = listOf(Task(title = "Courses", plannedDay = LocalDate.now().toEpochDay()))))
-        tap("Tâches")
-        compose.onNodeWithContentDescription("Fait : Courses").performClick()
-        assertTrue(tasks.single().doneAt != null)
-        compose.onNodeWithText("1 sur 1").assertIsDisplayed()
-
-        compose.onNodeWithContentDescription("Fait : Courses").performClick()
-        tap("Courses")
-        field("Quand et où ?").performTextInput("à midi")
-        tap("Enregistrer")
-        assertEquals("à midi", tasks.single().whenWhere)
-
-        tap("Courses")
-        tap("Supprimer")
-        assertTrue(tasks.isEmpty())
     }
 
     @Test
@@ -157,20 +184,20 @@ class AppFlowTest {
         compose.onNodeWithText("Continuer").assertIsNotEnabled()
         tap("Annuler")
         compose.onNodeWithContentDescription("Retour").performClick()
-        compose.onNodeWithText("Commencer un suivi").assertIsDisplayed()
+        compose.onNodeWithText("Choisir mon ennemi").assertIsDisplayed()
     }
 
     @Test
     fun `le clavier recoit la consigne de ne rien apprendre`() {
         start(AppData(tasks = listOf(Task(title = "Courses"))))
-        tap("Commencer un suivi")
+        tap("Choisir mon ennemi")
         val name = field("Qu'est-ce que tu arrêtes ?")
         name.performClick()
         assertDiscreet(name)
         compose.onNodeWithContentDescription("Fermer").performClick()
 
         // Une boîte de dialogue a sa propre fenêtre : la consigne doit y arriver aussi.
-        tap("Tâches")
+        tap("Quêtes")
         tap("Courses")
         val place = field("Quand et où ?")
         place.performClick()
