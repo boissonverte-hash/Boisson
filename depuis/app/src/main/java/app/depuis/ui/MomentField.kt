@@ -43,7 +43,8 @@ fun MomentField(at: Long, min: Long, max: Long, onChange: (Long) -> Unit, modifi
 
     if (pickDate) {
         val first = min.toLocalDate(zone).toEpochDay()
-        val last = max.toLocalDate(zone).toEpochDay()
+        // Si l'horloge du téléphone a reculé, max peut précéder min.
+        val last = max.toLocalDate(zone).toEpochDay().coerceAtLeast(first)
         // Le sélecteur raisonne en jours UTC ; on ne lui passe que des jours, jamais des instants.
         val state = rememberDatePickerState(
             initialSelectedDateMillis = at.toLocalDate(zone).toEpochDay() * DAY_MS,
@@ -62,7 +63,7 @@ fun MomentField(at: Long, min: Long, max: Long, onChange: (Long) -> Unit, modifi
                         state.selectedDateMillis?.let { millis ->
                             val day = millis.atZone(ZoneOffset.UTC).toLocalDate()
                             val moment = day.atTime(at.atZone(zone).toLocalTime()).atZone(zone)
-                            onChange(moment.toInstant().toEpochMilli().coerceIn(min, max))
+                            onChange(moment.toInstant().toEpochMilli().coerceAtLeast(min).coerceAtMost(max))
                         }
                         pickDate = false
                     },
@@ -81,7 +82,7 @@ fun MomentField(at: Long, min: Long, max: Long, onChange: (Long) -> Unit, modifi
             confirmButton = {
                 TextButton(onClick = {
                     val moment = current.toLocalDate().atTime(state.hour, state.minute).atZone(zone)
-                    onChange(moment.toInstant().toEpochMilli().coerceIn(min, max))
+                    onChange(moment.toInstant().toEpochMilli().coerceAtLeast(min).coerceAtMost(max))
                     pickTime = false
                 }) { Text("Choisir") }
             },

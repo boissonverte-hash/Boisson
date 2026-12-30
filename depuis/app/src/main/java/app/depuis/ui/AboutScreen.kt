@@ -95,7 +95,10 @@ private fun BackupSection(vm: AppViewModel) {
         OutlinedButton(enabled = !vm.busy, onClick = { askExport = true }) { Text("Exporter") }
         OutlinedButton(enabled = !vm.busy, onClick = { importer.launch(arrayOf("*/*")) }) { Text("Restaurer") }
     }
-    if (vm.busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
+    if (vm.busy) {
+        LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp))
+        Note("Quelques secondes. Garde l'app ouverte.")
+    }
 
     if (askExport) {
         PasswordDialog(
