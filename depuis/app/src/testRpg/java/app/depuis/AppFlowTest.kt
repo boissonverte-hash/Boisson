@@ -1,5 +1,6 @@
 package app.depuis
 
+import android.os.Looper
 import android.view.inputmethod.EditorInfo
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import app.depuis.data.Backup
 import app.depuis.data.Store
 import app.depuis.model.AppData
 import app.depuis.model.Habit
@@ -33,6 +35,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
 import java.time.LocalDate
@@ -112,6 +115,26 @@ class AppFlowTest {
         compose.waitForIdle()
         assertTrue(habits.single().lapses.isEmpty())
         assertEquals("marche dehors", habits.single().replacement)
+    }
+
+    @Test
+    fun `restaurer une sauvegarde de la version simple garde le heros`() {
+        val hero = Hero(name = "Alix", outfit = 2, seenLevel = 99)
+        store.update { AppData(habits = listOf(smoking(3)), hero = hero) }
+        val vm = AppViewModel(store)
+        compose.setContent { DepuisApp(vm) }
+        val saved = Backup.encrypt(AppData(habits = listOf(smoking(90).copy(name = "Sucre"))), "mot de passe")
+        vm.import("mot de passe") { saved.inputStream() }
+        // Le déchiffrement se termine hors du fil principal : il faut laisser celui-ci recevoir le résultat.
+        compose.waitUntil(20_000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            !vm.busy
+        }
+        compose.onNodeWithText("Données restaurées").assertIsDisplayed()
+        compose.onNodeWithText("Sucre").assertIsDisplayed()
+        assertEquals(hero, store.data.value.hero)
+        tap("Annuler")
+        compose.onNodeWithText("Tabac").assertIsDisplayed()
     }
 
     @Test

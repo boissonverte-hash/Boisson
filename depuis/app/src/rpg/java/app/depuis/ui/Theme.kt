@@ -21,6 +21,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.depuis.R
 
+/** Un seul décor, de nuit, quel que soit le thème du téléphone. */
+const val ALWAYS_DARK = true
+
 val Night = Color(0xFF141A30)
 val Panel = Color(0xFF232A47)
 val PanelEdge = Color(0xFF5B689C)

@@ -97,7 +97,7 @@ fun MonsterScene(monster: Monster, height: Dp, pixel: Dp) {
         Modifier.fillMaxWidth().height(height).landscape(monster.biome),
         contentAlignment = Alignment.BottomCenter,
     ) {
-        PixelIcon(monster.sprite, pixel, Modifier.padding(bottom = 10.dp).idle(pixel, phase = monster.ordinal * 150))
+        PixelIcon(monster.sprite, pixel, Modifier.padding(bottom = 10.dp).idle(pixel, phase = monster.ordinal * 150L))
     }
 }
 

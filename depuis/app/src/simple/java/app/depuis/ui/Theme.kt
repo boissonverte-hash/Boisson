@@ -12,6 +12,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
+/** Cette version suit le thème clair ou sombre du téléphone. */
+const val ALWAYS_DARK = false
+
 private val Light = lightColorScheme(
     primary = Color(0xFF1E5E52),
     onPrimary = Color.White,

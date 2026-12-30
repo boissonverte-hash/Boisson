@@ -48,6 +48,22 @@ class StoreTest {
     }
 
     @Test
+    fun `les donnees de la version 1_0 se lisent telles quelles`() {
+        file.writeText(
+            """{"version":1,"habits":[{"id":"a","name":"Tabac","startedAt":1000,"why":"","trigger":"","replacement":"",
+            "lapses":[{"at":2000,"note":"soirée"}],"urgesPassed":3}],"tasks":[{"id":"t","title":"Cave","whenWhere":"",
+            "plannedDay":null,"doneAt":5}]}""",
+        )
+        val store = store()
+        assertNull(store.problem.value)
+        val expected = AppData(
+            habits = listOf(Habit("a", "Tabac", 1_000, lapses = listOf(Lapse(2_000, "soirée")), urgesPassed = 3)),
+            tasks = listOf(Task("t", "Cave", doneAt = 5)),
+        )
+        assertEquals(expected, store.data.value)
+    }
+
+    @Test
     fun `une ecriture impossible est signalee et garde l'ancien fichier`() {
         val store = store()
         store.update { sample }

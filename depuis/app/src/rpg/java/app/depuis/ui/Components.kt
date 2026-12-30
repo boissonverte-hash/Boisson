@@ -82,7 +82,6 @@ fun Page(
             )
         },
         bottomBar = bottomBar,
-        snackbarHost = { SnackbarHost(LocalSnackbars.current) },
     ) { padding ->
         Box(
             Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(),
@@ -96,6 +95,8 @@ fun Page(
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 content = content,
             )
+            // Ici et non dans le Scaffold, où le clavier le cacherait.
+            SnackbarHost(LocalSnackbars.current, Modifier.align(Alignment.BottomCenter))
         }
     }
 }

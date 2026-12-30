@@ -1,16 +1,10 @@
 package app.depuis.ui
 
 import android.graphics.Bitmap
-import androidx.compose.animation.core.InfiniteTransition
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.FilterQuality
@@ -19,7 +13,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import app.depuis.game.Monster
+import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.sin
@@ -108,10 +106,22 @@ private fun noise(x: Int, y: Int): Int {
     return ((mixed xor (mixed ushr 13)) * 1_274_126_177 ushr 8) and 0xFFFF
 }
 
-/** Le personnage monte et descend d'un pixel, comme s'il respirait. */
+/**
+ * Le personnage monte et descend d'un pixel, comme s'il respirait. Deux dessins toutes les 1,2 seconde
+ * plutôt qu'une animation continue : l'écran n'est pas redessiné soixante fois par seconde pour rien.
+ */
 @Composable
-fun Modifier.idle(pixel: Dp, phase: Int = 0, transition: InfiniteTransition = rememberInfiniteTransition()): Modifier {
+fun Modifier.idle(pixel: Dp, phase: Long = 0): Modifier {
     if (rememberStill()) return this
-    val beat by transition.animateFloat(0f, 2f, infiniteRepeatable(tween(1_200, phase, LinearEasing), RepeatMode.Restart))
-    return offset { IntOffset(0, if (beat >= 1f) pixel.roundToPx() else 0) }
+    val owner = LocalLifecycleOwner.current
+    val low by produceState(false, owner) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            delay(phase)
+            while (true) {
+                delay(600)
+                value = !value
+            }
+        }
+    }
+    return offset { IntOffset(0, if (low) pixel.roundToPx() else 0) }
 }
