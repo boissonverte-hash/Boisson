@@ -1,0 +1,13 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+
+# Le .gitignore racine exclut data/ (bases du projet Python) ; ici c'est du code source.
+!app/src/main/java/app/depuis/data/
