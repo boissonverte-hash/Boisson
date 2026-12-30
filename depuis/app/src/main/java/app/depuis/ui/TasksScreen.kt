@@ -45,8 +45,9 @@ import app.depuis.model.Task
 import app.depuis.model.TaskBoard
 import java.time.LocalDate
 
+/** [action] : bouton ajouté par une version aux tâches ouvertes du jour. */
 @Composable
-fun TasksScreen(board: TaskBoard, today: LocalDate, vm: AppViewModel) {
+fun TasksScreen(board: TaskBoard, today: LocalDate, vm: AppViewModel, action: @Composable (Task) -> Unit = {}) {
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var showDone by rememberSaveable { mutableStateOf(false) }
 
@@ -57,7 +58,7 @@ fun TasksScreen(board: TaskBoard, today: LocalDate, vm: AppViewModel) {
             message(Wording.EMPTY_TODAY)
         }
         items(board.today, key = { it.id }) { task ->
-            TaskRow(task, today, vm, onEdit = { editing = task.id })
+            TaskRow(task, today, vm, onEdit = { editing = task.id }, action = action)
         }
 
         if (board.later.isNotEmpty()) {
@@ -130,6 +131,7 @@ private fun TaskRow(
     vm: AppViewModel,
     onEdit: () -> Unit,
     canPlan: Boolean = false,
+    action: @Composable (Task) -> Unit = {},
 ) {
     val done = task.doneAt != null
     Row(
@@ -159,6 +161,7 @@ private fun TaskRow(
             )
             if (details.isNotEmpty()) Note(details.joinToString(", "))
         }
+        if (!done) action(task)
         if (canPlan) {
             IconButton(onClick = { vm.moveToToday(task.id, today) }) {
                 Icon(

@@ -3,10 +3,11 @@
 App Android personnelle : voir depuis combien de temps on a arrêté quelque chose, et tenir une liste de tâches.
 Tout reste dans le téléphone.
 
-Elle existe en deux versions, qui s'installent côte à côte :
+Elle existe en trois versions, qui s'installent côte à côte :
 
 - **Depuis** : simple et sobre, sans points ni badges.
 - **Depuis RPG** : les mêmes fonctions sous forme de jeu, avec un héros, des ennemis et des quêtes.
+- **Noxchalla** : trois verrous entre l'envie et soi, la foi, le noxchalla et la science.
 
 Projet indépendant du reste du dépôt.
 
@@ -25,7 +26,8 @@ compte pas, et les nombres sont arrondis vers le bas.
 
 **À propos.** Sauvegarde, confidentialité, et les études derrière chaque choix avec leurs limites
 ([études communes](app/src/main/java/app/depuis/ui/CommonStudies.kt),
-[simple](app/src/simple/java/app/depuis/ui/Studies.kt), [RPG](app/src/rpg/java/app/depuis/ui/Studies.kt)).
+[simple](app/src/simple/java/app/depuis/ui/Studies.kt), [RPG](app/src/rpg/java/app/depuis/ui/Studies.kt),
+[Noxchalla](app/src/noxchalla/java/app/depuis/ui/Studies.kt)).
 
 ## Les règles du RPG
 
@@ -37,10 +39,31 @@ calculés à partir des données suivies, sans compteur à part : annuler une ac
 - Un écart ne coûte rien : la journée ne rapporte pas d'XP, c'est tout. L'ennemi ne reprend pas de vie.
 - Aucune récompense au hasard : l'équipement et son niveau sont affichés d'avance.
 
+## Les verrous de la version Noxchalla
+
+« J'ai une envie » ouvre trois écrans qu'on ferme un par un, en gardant le doigt appuyé : un verset, une question
+d'honneur, une étude. Viennent ensuite les trois minutes de respiration. « M'y mettre », sur une tâche, ouvre les mêmes
+verrous avec d'autres textes, puis lance cinq minutes pour commencer.
+
+Les textes dépendent du thème de l'habitude et changent à chaque fois. Ils sont dans
+[Texts.kt](app/src/noxchalla/java/app/depuis/creed/Texts.kt). Règles suivies, vérifiées par `TextsTest` quand c'est
+possible :
+
+- Le Coran domine : partout, au moins quatre versets pour un hadith. Les hadiths viennent de Boukhari et Muslim.
+- La question d'honneur se pose avant l'acte. Après un écart, seulement des versets sur la miséricorde.
+- Chaque texte finit par une chose à faire, et chaque étude donne sa limite.
+- Aucune étude solide ne montre que la masturbation seule abîme le cerveau : l'app ne le prétend pas.
+
+L'onglet « Verrous » reçoit les noms de ses ancêtres et ses propres phrases, et permet de lire tous les textes. Un
+widget pour l'écran d'accueil montre le verset du jour, sans rien de personnel, et mène droit aux verrous.
+
+Les versets et hadiths de [textes.json](app/src/noxchalla/res/raw/textes.json) sont extraits, jamais retapés, par
+[textes.py](outils/textes.py). Seule la traduction des hadiths est écrite dans ce script.
+
 ## Passer d'une version à l'autre
 
 Chaque version a ses propres données. Pour les copier : « Exporter » dans l'une, « Restaurer » dans l'autre. Le fichier
-est le même, et la version simple conserve le héros sans l'afficher.
+est le même, et chaque version conserve sans l'afficher ce qui est propre aux autres : le héros, la lignée, les phrases.
 
 ## Confidentialité
 
@@ -61,9 +84,9 @@ est le même, et la version simple conserve le héros sans l'afficher.
 Il faut le SDK Android (API 37) et un JDK 21. Android 8.0 au minimum sur le téléphone.
 
 ```sh
-./gradlew testSimpleDebugUnitTest testRpgDebugUnitTest   # tests
-./gradlew testRpgDebugUnitTest -Pcaptures                # tests + images des écrans dans app/build/captures-rpg
-./gradlew assembleRelease                                # app/build/outputs/apk/{simple,rpg}/release
+./gradlew test                                  # tests des trois versions
+./gradlew testRpgDebugUnitTest -Pcaptures       # tests + images des écrans dans app/build/captures-rpg
+./gradlew assembleRelease                       # app/build/outputs/apk/{simple,rpg,noxchalla}/release
 ```
 
 La version `release` est signée si `keystore.properties` existe à côté de ce fichier. Ni lui ni la clé ne sont dans le
@@ -88,7 +111,12 @@ réinstaller, puis restaurer. Pense à augmenter `versionCode` à chaque nouvell
 | `src/main/…/ui/` | Écrans et graphiques communs |
 | `src/simple/` | Habillage et mots de la version simple |
 | `src/rpg/` | Règles du jeu, écrans, [dessins](app/src/rpg/res/raw/sprites.txt) et polices de la version RPG |
+| `src/noxchalla/` | Verrous, textes, images, polices et widget de la version Noxchalla |
+| `outils/` | Extraction des versets et hadiths |
 
 Chaque version fournit au code commun les mêmes éléments : `Wording`, `Page`, `PrimaryButton`, `TaskCheck`, `chartLook`…
 
-Les polices Jersey 10 et VT323 sont sous licence SIL Open Font License 1.1.
+Les polices Jersey 10, VT323, Spectral et Amiri sont sous licence SIL Open Font License 1.1. Amiri est réduite aux
+caractères utiles. Les paysages et les neurones sont des images de synthèse, faites avec Blender pour cette app.
+Les versets et leur traduction viennent de quran-json 3.1.2 (CC BY-SA 4.0), le texte arabe des hadiths
+du paquet npm hadith 1.3.0.

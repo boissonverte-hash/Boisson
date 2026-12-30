@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La tour, en une seule couleur, pour les icônes à thème. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M53,27H55V30L63,40V42H61.5L65,82H43L46.5,42H45V40L53,30ZM52,46V51H56V46ZM51.5,72V82H56.5V72Z" />
+</vector>

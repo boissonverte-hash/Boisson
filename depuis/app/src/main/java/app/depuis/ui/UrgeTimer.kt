@@ -21,7 +21,7 @@ private const val SESSION_MS = 3 * 60_000L
 private const val INHALE_MS = 4_000L
 private const val BREATH_MS = 10_000L
 
-/** Trois minutes de respiration lente. La même mesure pour les deux versions. */
+/** Trois minutes de respiration lente. La même mesure pour toutes les versions. */
 class UrgeTimer(private val start: MutableLongState) {
     private var now by mutableLongStateOf(SystemClock.elapsedRealtime())
     private val elapsed get() = (now - start.longValue).coerceAtLeast(0)

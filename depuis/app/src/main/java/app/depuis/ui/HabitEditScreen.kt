@@ -24,12 +24,16 @@ import app.depuis.model.Habit
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** Création si [habit] est null, sinon modification. [foePicker] : choix du monstre, version RPG. */
+/**
+ * Création si [habit] est null, sinon modification.
+ * [foePicker] : choix du monstre, version RPG. [themePicker] : choix du thème, version Noxchalla.
+ */
 @Composable
 fun HabitEditScreen(
     habit: Habit?,
     vm: AppViewModel,
     foePicker: @Composable (foe: String, onPick: (String) -> Unit) -> Unit = { _, _ -> },
+    themePicker: @Composable (name: String, theme: String, onPick: (String) -> Unit) -> Unit = { _, _, _ -> },
 ) {
     val openedAt = rememberSaveable { System.currentTimeMillis() }
     val name = rememberTextFieldState(habit?.name.orEmpty())
@@ -39,10 +43,12 @@ fun HabitEditScreen(
     val replacement = rememberTextFieldState(habit?.replacement.orEmpty())
     val time = rememberTimeCost(habit)
     var foe by rememberSaveable { mutableStateOf(habit?.foe.orEmpty()) }
+    var theme by rememberSaveable { mutableStateOf(habit?.theme.orEmpty()) }
     var confirmDelete by remember { mutableStateOf(false) }
 
     Page(title = if (habit == null) Wording.NEW_HABIT else "Modifier", onBack = vm::back, closeIcon = true) {
         Field(name, "Qu'est-ce que tu arrêtes ?", hint = "Le tabac, les réseaux le soir…", singleLine = true)
+        themePicker(name.trimmed, theme) { theme = it }
 
         Spacer(Modifier.height(20.dp))
         SectionTitle("Depuis quand ?")
@@ -88,6 +94,7 @@ fun HabitEditScreen(
                         timeMinutes = time.minutes,
                         timePer = time.per,
                         foe = foe,
+                        theme = theme,
                     ),
                 )
             },

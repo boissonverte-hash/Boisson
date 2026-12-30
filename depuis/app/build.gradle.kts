@@ -22,7 +22,7 @@ android {
         targetSdk = 37
     }
 
-    // Deux apps, un même socle : elles s'installent côte à côte, chacune avec ses données.
+    // Trois apps, un même socle : elles s'installent côte à côte, chacune avec ses données.
     flavorDimensions += "style"
     productFlavors {
         create("simple") {
@@ -31,6 +31,11 @@ android {
         }
         create("rpg") {
             applicationIdSuffix = ".rpg"
+            versionCode = 1
+            versionName = "1.0"
+        }
+        create("noxchalla") {
+            applicationIdSuffix = ".noxchalla"
             versionCode = 1
             versionName = "1.0"
         }

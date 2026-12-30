@@ -21,8 +21,9 @@ import app.depuis.model.Lapse
 import app.depuis.model.dayCount
 import java.time.ZoneId
 
+/** [comfort] : ce qu'une version ajoute sous le rappel des jours acquis. */
 @Composable
-fun LapseScreen(habit: Habit, vm: AppViewModel) {
+fun LapseScreen(habit: Habit, vm: AppViewModel, comfort: @Composable () -> Unit = {}) {
     val openedAt = rememberSaveable { System.currentTimeMillis() }
     var at by rememberSaveable { mutableLongStateOf(openedAt) }
     val note = rememberTextFieldState()
@@ -39,6 +40,7 @@ fun LapseScreen(habit: Habit, vm: AppViewModel) {
             style = MaterialTheme.typography.headlineSmall,
         )
         Wording.LAPSE_KEPT?.let { Note(it, Modifier.padding(top = 8.dp)) }
+        comfort()
 
         Spacer(Modifier.height(24.dp))
         SectionTitle("Quand ?")

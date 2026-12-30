@@ -7,7 +7,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Permission interne ajoutée par androidx.core, inutilisée ici : l'app n'enregistre aucun récepteur. -->
+    <!-- Permission interne ajoutée par androidx.core, inutilisée ici : aucun récepteur n'est enregistré pendant l'exécution. -->
     <uses-permission
         android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
         tools:node="remove" />

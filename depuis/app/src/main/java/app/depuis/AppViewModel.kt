@@ -199,8 +199,8 @@ class AppViewModel(private val store: Store) : ViewModel() {
 
     private fun replaceAll(restored: AppData) {
         val before = data.value
-        // Une sauvegarde de la version simple n'a pas de héros : on garde celui qui existe.
-        store.update { restored.copy(hero = restored.hero ?: before.hero) }
+        // Une sauvegarde d'une autre version n'a pas de héros ou de lignée : on garde ce qui existe.
+        store.update { restored.copy(hero = restored.hero ?: before.hero, creed = restored.creed ?: before.creed) }
         notify("Données restaurées", "Annuler") { store.update { before } }
     }
 

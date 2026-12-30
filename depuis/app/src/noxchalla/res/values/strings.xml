@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Noxchalla</string>
+    <string name="widget_name">Verset du jour</string>
+    <string name="widget_description">Le verset du jour, et un accès direct aux verrous. Rien de personnel n\'est affiché.</string>
+    <string name="widget_urge">Tenir</string>
+</resources>

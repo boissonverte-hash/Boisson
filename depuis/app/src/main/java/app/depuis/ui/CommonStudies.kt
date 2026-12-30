@@ -3,7 +3,7 @@ package app.depuis.ui
 /** Un choix de conception, ce que dit la recherche (limites comprises) et sa source. */
 data class Study(val choice: String, val finding: String, val source: String)
 
-/** Études communes aux deux versions. Chacune y ajoute les siennes dans `studies`. */
+/** Études communes aux trois versions. Chacune y ajoute les siennes dans `studies`. */
 val commonStudies = listOf(
     Study(
         "Voir le temps écoulé",

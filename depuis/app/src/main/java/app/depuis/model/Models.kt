@@ -15,7 +15,22 @@ data class AppData(
     val doneLog: List<Long> = emptyList(),
     /** Version RPG seulement. L'autre version le garde tel quel, pour ne rien perdre en passant de l'une à l'autre. */
     val hero: Hero? = null,
+    /** Version Noxchalla seulement. Gardé tel quel par les autres, comme le héros. */
+    val creed: Creed? = null,
 )
+
+/** Ce que l'utilisateur ajoute lui-même aux trois verrous. */
+@Serializable
+data class Creed(
+    /** Du plus proche au plus lointain : père, grand-père, arrière-grand-père… */
+    val ancestors: List<String> = emptyList(),
+    val own: List<OwnWord> = emptyList(),
+    /** Combien de fois les verrous ont servi, par thème : fait tourner les textes. */
+    val turns: Map<String, Int> = emptyMap(),
+)
+
+@Serializable
+data class OwnWord(val id: String = newId(), val lock: String, val text: String, val source: String = "")
 
 @Serializable
 data class Hero(
@@ -51,6 +66,8 @@ data class Habit(
     val timePer: TimePer = TimePer.DAY,
     /** Monstre choisi, version RPG seulement. */
     val foe: String = "",
+    /** Thème des textes affichés, version Noxchalla seulement. Vide : deviné d'après le nom. */
+    val theme: String = "",
 )
 
 @Serializable
