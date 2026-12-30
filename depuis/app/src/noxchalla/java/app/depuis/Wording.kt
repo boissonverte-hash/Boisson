@@ -11,7 +11,7 @@ enum class Tab { HABITS, TASKS, LOCKS, STATS }
 /** « M'y mettre » : les trois verrous, puis cinq minutes pour commencer une tâche. */
 data class Push(val id: String) : Screen
 
-/** Choisir l'habitude quand l'envie est signalée depuis le widget. */
+/** Avec plusieurs suivis, dire lequel avant les verrous. */
 data object PickUrge : Screen
 
 /** Tous les textes, à lire à tête reposée. */

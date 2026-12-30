@@ -92,6 +92,7 @@ class ScreenshotTest {
         shoot(name, turn(HabitTheme.PORN.name, count), held) { open(Screen.Urge("a")) }
 
     @Test fun habitudes() = shoot("habitudes")
+    @Test fun quelleEnvie() = shoot("quelle-envie") { open(PickUrge) }
     @Test fun vide() = shoot("vide", AppData())
     @Test fun envieFoi() = urge("envie-1-foi", 0, 0)
     @Test fun envieHonneur() = urge("envie-2-honneur", 0, 1)
@@ -118,6 +119,13 @@ class ScreenshotTest {
         RuntimeEnvironment.setQualifiers("+w360dp-h640dp")
         compose.activityRule.scenario.recreate()
         urge("grand-texte", 0, 1)
+    }
+
+    @Test
+    fun petitEcran() {
+        RuntimeEnvironment.setQualifiers("+w360dp-h640dp")
+        compose.activityRule.scenario.recreate()
+        shoot("petit-ecran")
     }
 
     @Test

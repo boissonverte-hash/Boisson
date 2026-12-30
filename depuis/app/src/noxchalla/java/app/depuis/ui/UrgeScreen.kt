@@ -162,7 +162,7 @@ fun DrawScope.drawRing(color: Color, fraction: Float, line: Stroke) {
     )
 }
 
-/** Depuis le widget : quelle envie ? */
+/** Avec plusieurs suivis : quelle envie ? */
 @Composable
 fun PickUrgeScreen(habits: List<Habit>, vm: AppViewModel) {
     Page(title = "Quelle envie ?", onBack = vm::back, closeIcon = true) {

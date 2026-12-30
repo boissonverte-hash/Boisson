@@ -27,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -55,12 +57,7 @@ fun HabitsScreen(habits: List<Habit>, now: Long, open: (Screen) -> Unit) {
             item(key = "vide") { EmptyHabits { open(Screen.HabitEdit(null)) } }
         } else {
             items(habits, key = { it.id }) { habit ->
-                HabitCard(
-                    habit,
-                    now,
-                    onOpen = { open(Screen.HabitDetail(habit.id)) },
-                    onUrge = { open(Screen.Urge(habit.id)) },
-                )
+                HabitCard(habit, now) { open(Screen.HabitDetail(habit.id)) }
             }
             item(key = "ajout") {
                 TextButton(onClick = { open(Screen.HabitEdit(null)) }, Modifier.padding(horizontal = 8.dp)) {
@@ -100,7 +97,9 @@ private fun VerseHeader(now: Long, onAbout: () -> Unit) {
                     Icon(painterResource(R.drawable.ic_info), "Sauvegarde, sécurité et études")
                 }
             }
-            Spacer(Modifier.height(160.dp))
+            // Moins de paysage sur un petit écran, pour que le premier compteur se voie sans défiler.
+            val screen = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+            Spacer(Modifier.height((screen - 660.dp).coerceIn(24.dp, 140.dp)))
             Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 20.dp)) {
                 ScriptureText(rememberScriptures()[verseOf(time.toLocalDate())], big = false)
             }
@@ -109,7 +108,7 @@ private fun VerseHeader(now: Long, onAbout: () -> Unit) {
 }
 
 @Composable
-private fun HabitCard(habit: Habit, now: Long, onOpen: () -> Unit, onUrge: () -> Unit) {
+private fun HabitCard(habit: Habit, now: Long, onOpen: () -> Unit) {
     val zone = ZoneId.systemDefault()
     val duration = elapsedBetween(habit.currentSince, now, zone).big()
     Card(
@@ -130,8 +129,6 @@ private fun HabitCard(habit: Habit, now: Long, onOpen: () -> Unit, onUrge: () ->
                 Spacer(Modifier.height(4.dp))
                 Note("Temps économisé : " + formatSaved(habit.savedMinutes(now, zone)))
             }
-            Spacer(Modifier.height(16.dp))
-            PrimaryButton("J'ai une envie", onUrge, Modifier.fillMaxWidth())
         }
     }
 }

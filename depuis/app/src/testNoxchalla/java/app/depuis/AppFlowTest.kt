@@ -141,6 +141,17 @@ class AppFlowTest {
     }
 
     @Test
+    fun `avec deux suivis, le bouton demande quelle envie`() {
+        start(AppData(habits = listOf(smoking(), smoking().copy(id = "b", name = "Colère"))))
+        tap("J'ai une envie")
+        compose.onNodeWithText("Quelle envie ?").assertIsDisplayed()
+        tap("Colère")
+        passLocks()
+        tap("C'est passé")
+        assertEquals(listOf(0, 1), habits.map { it.urgesPassed })
+    }
+
+    @Test
     fun `un appui trop court ne ferme pas le verrou`() {
         start(AppData(habits = listOf(smoking())))
         tap("J'ai une envie")

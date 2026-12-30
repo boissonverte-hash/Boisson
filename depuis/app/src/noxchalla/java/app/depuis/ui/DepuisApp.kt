@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
@@ -24,6 +25,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -92,13 +94,13 @@ private fun UrgeFromWidget(vm: AppViewModel, data: AppData) {
         val old = seen || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         seen = true
         if (old || intent.action != VerseWidget.ACTION_URGE) return@LaunchedEffect
-        when (data.habits.size) {
-            0 -> Unit
-            1 -> vm.open(Screen.Urge(data.habits.single().id))
-            else -> vm.open(PickUrge)
-        }
+        if (data.habits.isNotEmpty()) vm.openUrge(data)
     }
 }
+
+/** Droit aux verrous. Avec plusieurs suivis, il faut d'abord dire lequel. */
+private fun AppViewModel.openUrge(data: AppData) =
+    open(data.habits.singleOrNull()?.let { Screen.Urge(it.id) } ?: PickUrge)
 
 @Composable
 private fun CurrentScreen(vm: AppViewModel, data: AppData, now: Long) {
@@ -161,6 +163,16 @@ private fun Home(vm: AppViewModel, data: AppData, creed: Creed, now: Long) {
         bottomBar = {
             Column(Modifier.imePadding()) {
                 if (vm.tab == Tab.TASKS) AddTaskField { vm.addTask(it, today) }
+                // Toujours à la même place, sans avoir à chercher au mauvais moment.
+                if (vm.tab == Tab.HABITS && data.habits.isNotEmpty()) {
+                    Surface {
+                        PrimaryButton(
+                            "J'ai une envie",
+                            { vm.openUrge(data) },
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                        )
+                    }
+                }
                 if (!WindowInsets.isImeVisible) {
                     NavigationBar {
                         TabItem(vm, Tab.HABITS, "Habitudes", R.drawable.ic_time)
