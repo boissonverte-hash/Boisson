@@ -35,9 +35,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -64,7 +63,7 @@ import app.depuis.creed.Scriptures
 /** Les textes sacrés, lus une fois. */
 @Composable
 fun rememberScriptures(): Scriptures {
-    val resources = LocalContext.current.resources
+    val resources = LocalResources.current
     return remember { Scriptures(resources.openRawResource(R.raw.textes).bufferedReader().use { it.readText() }) }
 }
 
@@ -150,10 +149,10 @@ fun FullScreen(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var textHeight by remember { mutableIntStateOf(0) }
-    val screen = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
+    val window = LocalWindowInfo.current
     val scroll = rememberScrollState()
 
-    Backdrop(image) { ((textHeight / screen - 0.42f) * 3f).coerceIn(0f, 0.8f) }
+    Backdrop(image) { ((textHeight / window.containerSize.height.coerceAtLeast(1).toFloat() - 0.42f) * 3f).coerceIn(0f, 0.8f) }
     Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, content = top)
         BoxWithConstraints(Modifier.weight(1f).widthIn(max = 600.dp)) {

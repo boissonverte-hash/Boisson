@@ -139,7 +139,7 @@ fun Note(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Button(onClick, modifier.heightIn(min = 52.dp), enabled) { Text(text) }
+    Button(onClick, modifier.padding(vertical = 4.dp).heightIn(min = 52.dp), enabled) { Text(text) }
 }
 
 @Composable
@@ -149,5 +149,5 @@ fun TaskCheck(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Mo
 
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    OutlinedButton(onClick, modifier.heightIn(min = 48.dp), enabled) { Text(text) }
+    OutlinedButton(onClick, modifier.padding(vertical = 4.dp).heightIn(min = 48.dp), enabled) { Text(text) }
 }

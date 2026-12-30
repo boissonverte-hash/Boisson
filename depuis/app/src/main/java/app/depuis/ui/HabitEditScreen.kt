@@ -32,8 +32,8 @@ import java.time.ZoneId
 fun HabitEditScreen(
     habit: Habit?,
     vm: AppViewModel,
-    foePicker: @Composable (foe: String, onPick: (String) -> Unit) -> Unit = { _, _ -> },
     themePicker: @Composable (name: String, theme: String, onPick: (String) -> Unit) -> Unit = { _, _, _ -> },
+    foePicker: @Composable (foe: String, onPick: (String) -> Unit) -> Unit = { _, _ -> },
 ) {
     val openedAt = rememberSaveable { System.currentTimeMillis() }
     val name = rememberTextFieldState(habit?.name.orEmpty())

@@ -6,7 +6,8 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_shape"
     android:clipToOutline="true"
-    android:theme="@android:style/Theme.Material">
+    android:theme="@android:style/Theme.Material"
+    tools:ignore="UnusedAttribute">
 
     <ImageView
         android:id="@+id/decor"

@@ -111,7 +111,9 @@ private fun CurrentScreen(vm: AppViewModel, data: AppData, now: Long) {
         AllTexts -> AllTextsScreen(data.habits, vm)
         PickUrge -> PickUrgeScreen(data.habits, vm)
         is Push -> data.tasks.find { it.id == screen.id }?.let { PushScreen(it, creed, vm) }
-        is Screen.HabitEdit -> HabitEditScreen(habit(screen.id), vm, themePicker = { name, theme, onPick -> ThemePicker(name, theme, onPick) })
+        is Screen.HabitEdit -> HabitEditScreen(habit(screen.id), vm, themePicker = { name, theme, onPick ->
+            ThemePicker(name, theme, onPick)
+        })
         is Screen.HabitDetail -> habit(screen.id)?.let { HabitDetailScreen(it, now, vm) { DetailHeader(it, now) } }
         is Screen.Urge -> habit(screen.id)?.let { UrgeScreen(it, creed, vm) }
         is Screen.LogLapse -> habit(screen.id)?.let { habit ->
